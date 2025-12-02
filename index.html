@@ -1,0 +1,699 @@
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO CARE - بوابة الأطباء VIP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="theme-color" content="#3b82f6">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        .tab-btn {
+            @apply px-4 py-2 rounded-lg text-gray-600 font-semibold transition-all duration-300 hover:text-blue-600 hover:bg-blue-50;
+        }
+        .tab-btn.active {
+            @apply text-blue-600 bg-blue-100;
+        }
+        .dashboard-table {
+            @apply w-full border-collapse text-center;
+        }
+        .dashboard-table th, .dashboard-table td {
+            @apply p-3 border border-gray-200;
+        }
+        .dashboard-table th {
+            @apply bg-gray-100 font-bold text-gray-700;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes pulse {
+            50% { opacity: .7; }
+        }
+        .animate-pulse-fast {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-blue-50 to-blue-100 min-h-screen">
+
+    <nav class="bg-white shadow sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center flex-wrap">
+            <div class="flex items-center space-x-3">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3b82f6"></stop>
+                            <stop offset="100%" stop-color="#14b8a6"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 2L4 5v6.09c0 4.97 3.58 9.36 8 10.91 4.42-1.55 8-5.94 8-10.91V5l-8-3z" fill="url(#logoGradient)"></path>
+                    <path d="M8 12h2l1-2 2 4 1-2h2" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span class="font-black text-2xl text-blue-700 tracking-wide">NEO CARE <span class="text-sm font-normal text-gray-500">| الأطباء</span></span>
+            </div>
+            
+            <div class="space-x-2 flex items-center mt-2 md:mt-0">
+                <button onclick="window.showTab('home', this)" class="tab-btn active">🏠 الرئيسية</button>
+                <button onclick="window.showTab('doctor', this)" class="tab-btn">🩺 فحص مريض</button>
+                <button onclick="window.showTab('doctorFile', this)" class="tab-btn">📁 ملفي</button>
+                <button onclick="window.showTab('dashboard', this)" class="tab-btn">📊 الإحصائيات</button>
+                <button onclick="window.open('doctor-friend.html', '_blank')" class="tab-btn text-purple-600 bg-purple-50 hover:bg-purple-100">🫱🏻‍🫲🏼 Doctor Friend</button>
+            </div>
+
+            <div class="flex items-center mt-2 md:mt-0">
+                 <div id="connection-status" class="flex items-center gap-2 text-sm font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-gray-400"></span>
+                    جاري الاتصال...
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        <div id="message-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-gray-900 bg-opacity-50 transition-opacity duration-300">
+            <div class="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full animate-fadeIn">
+                <div id="message-icon" class="text-4xl mb-4 text-center"></div>
+                <p id="message-text" class="text-center text-lg font-semibold text-gray-800"></p>
+                <button onclick="document.getElementById('message-modal').classList.add('hidden')" class="mt-6 w-full bg-blue-600 text-white rounded-lg px-4 py-2 transition-all duration-300 hover:bg-blue-700 font-bold">موافق</button>
+            </div>
+        </div>
+
+        <section id="home" class="tab animate-fadeIn">
+            <div class="text-center py-10 space-y-6">
+                <h1 class="text-4xl font-black text-blue-800">مرحباً بك في بوابة الأطباء</h1>
+                <p class="text-gray-600 text-lg">اختر القسم الذي تود العمل عليه</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-8">
+                    <div onclick="window.showTab('doctor', document.querySelectorAll('.tab-btn')[1])" class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl cursor-pointer transition-all hover:-translate-y-1 group">
+                        <div class="text-5xl mb-4">🩺</div>
+                        <h3 class="text-xl font-bold text-gray-800 group-hover:text-blue-600">فحص وعلاج مريض</h3>
+                        <p class="text-gray-500 mt-2">تشخيص الحالات ووصف العلاج باستخدام الرقم القومي.</p>
+                    </div>
+
+                    <div onclick="window.showTab('doctorFile', document.querySelectorAll('.tab-btn')[2])" class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl cursor-pointer transition-all hover:-translate-y-1 group">
+                        <div class="text-5xl mb-4">📁</div>
+                        <h3 class="text-xl font-bold text-gray-800 group-hover:text-blue-600">ملف الطبيب</h3>
+                        <p class="text-gray-500 mt-2">متابعة حالاتك السابقة والسجل الطبي.</p>
+                    </div>
+
+                    <div onclick="window.open('doctor-friend.html', '_blank')" class="bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-6 rounded-2xl shadow-lg hover:shadow-xl cursor-pointer transition-all hover:-translate-y-1">
+                        <div class="text-5xl mb-4">🫱🏻‍🫲🏼</div>
+                        <h3 class="text-xl font-bold">Doctor Friend</h3>
+                        <p class="text-white/80 mt-2">مساعدك الذكي للأبحاث والمراجع الطبية.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="doctor" class="tab hidden animate-fadeIn">
+            <h2 id="doctor-welcome-message" class="text-2xl font-bold text-blue-700 mb-4">🩺 الطبيب - فحص مريض</h2>
+            
+            <div class="bg-white rounded-2xl shadow p-6 space-y-4 border border-blue-100">
+                <div class="flex gap-4">
+                    <input id="d_nid" placeholder="أدخل الرقم القومي للمريض" class="flex-1 border-2 border-gray-200 p-3 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:outline-none transition-all text-lg font-mono">
+                    <button id="d_loadBtn" class="bg-blue-600 text-white px-8 py-3 rounded-xl shadow hover:bg-blue-700 transition-all font-bold flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        بحث
+                    </button>
+                </div>
+
+                <div id="d_result" class="hidden mt-6 space-y-6 border-t pt-6">
+                    
+                    <div id="special_record_area" class="hidden mb-6">
+                        <button id="btn_show_secret_record" class="w-full bg-red-600 hover:bg-red-700 text-white p-4 rounded-xl shadow-lg flex items-center justify-between transition-all transform hover:scale-[1.01]">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">📂</span>
+                                <div class="text-right">
+                                    <div class="font-black text-lg">السجل الطبي الكامل للمريض</div>
+                                    <div class="text-xs text-red-200">يحتاج تصريح أمني (OTP) للوصول</div>
+                                </div>
+                            </div>
+                            <span class="bg-white/20 px-3 py-1 rounded text-sm font-bold">محمي 🔒</span>
+                        </button>
+
+                        <div id="secret_fake_data" class="hidden mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-6 animate-fadeIn relative overflow-hidden">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+                                <span class="text-8xl font-black text-red-900 rotate-12">سري للغاية</span>
+                            </div>
+                            
+                            <h3 class="font-black text-2xl text-red-800 mb-4 border-b-2 border-red-200 pb-2">📄 السجل الطبي الشامل (بيانات تاريخية)</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+                                <div>
+                                    <p class="font-bold text-gray-700">تاريخ العمليات الجراحية:</p>
+                                    <ul class="list-disc list-inside text-gray-600 mt-2 space-y-1">
+                                        <li>استئصال الزائدة الدودية (2015)</li>
+                                        <li>تركيب دعامة شريانية (2019)</li>
+                                        <li>جراحة تصحيح النظر (2021)</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-700">الحساسية والمناعة:</p>
+                                    <ul class="list-disc list-inside text-gray-600 mt-2 space-y-1">
+                                        <li>حساسية مفرطة من البنسلين</li>
+                                        <li>حساسية موسمية (الربيع)</li>
+                                    </ul>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <p class="font-bold text-gray-700">الملاحظات العائلية الوراثية:</p>
+                                    <p class="text-gray-600 mt-1">تاريخ عائلي للإصابة بمرض السكري من النوع الثاني وارتفاع ضغط الدم.</p>
+                                </div>
+                                <div class="md:col-span-2 bg-white p-4 rounded-lg border border-red-100 shadow-sm">
+                                    <p class="font-bold text-red-600">⚠️ تنبيهات الطبيب المعالج السابق:</p>
+                                    <p class="text-gray-700 mt-1">المريض يعاني من فوبيا الإبر، يرجى التعامل بحذر عند سحب العينات. الاستجابة للمضادات الحيوية بطيئة نوعاً ما.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <span class="block text-gray-500 text-sm">اسم المريض</span>
+                            <span id="d_name" class="font-bold text-lg text-gray-800"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <span class="block text-gray-500 text-sm">السن</span>
+                            <span id="d_age" class="font-bold text-lg text-gray-800"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <span class="block text-gray-500 text-sm">القسم/التخصص</span>
+                            <span id="d_type" class="font-bold text-lg text-blue-600"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-red-700 mb-2">الشكوى / الأمراض المزمنة:</h4>
+                            <p id="d_disease" class="text-gray-700"></p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-100">
+                            <h4 class="font-bold text-yellow-700 mb-2">الأدوية السابقة:</h4>
+                            <p id="d_oldmeds" class="text-gray-700"></p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <textarea id="d_diag" placeholder="كتب التشخيص الطبي هنا..." class="w-full border-2 border-gray-200 p-3 rounded-xl focus:ring-4 focus:ring-green-100 focus:border-green-500 focus:outline-none transition-all h-24"></textarea>
+                        <textarea id="d_newmeds" placeholder="الأدوية الجديدة والتعليمات العلاجية..." class="w-full border-2 border-gray-200 p-3 rounded-xl focus:ring-4 focus:ring-green-100 focus:border-green-500 focus:outline-none transition-all h-24"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <button id="d_suggest_diag_btn" class="bg-purple-100 text-purple-700 px-4 py-3 rounded-xl hover:bg-purple-200 transition-all font-bold">
+                            ✨ مساعد التشخيص (AI)
+                        </button>
+                        <button id="d_check_interactions_btn" class="bg-orange-100 text-orange-700 px-4 py-3 rounded-xl hover:bg-orange-200 transition-all font-bold">
+                            💊 فحص التفاعلات
+                        </button>
+                        <button id="d_sendPatientBtn" class="bg-green-600 text-white px-4 py-3 rounded-xl shadow hover:bg-green-700 transition-all font-bold">
+                            💾 حفظ وإرسال للمريض
+                        </button>
+                    </div>
+
+                    <div id="d_ai_suggestion" class="p-4 bg-purple-50 border-r-4 border-purple-500 rounded-lg hidden">
+                        <p class="font-bold text-purple-700">اقتراحات AI:</p>
+                        <p id="d_ai_suggestion_text" class="mt-2 text-gray-800 text-sm"></p>
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <button id="d_finishBtn" class="w-full bg-gray-800 text-white px-4 py-3 rounded-xl shadow hover:bg-black transition-all font-bold flex justify-center items-center gap-2">
+                            <span>✅ إغلاق الحالة (تم العلاج)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="doctorFile" class="tab hidden animate-fadeIn">
+            <h2 class="text-2xl font-bold text-blue-700 mb-4">📁 ملف الطبيب</h2>
+            <div class="bg-white rounded-2xl shadow p-6 space-y-4 border border-blue-100">
+                
+                <div class="flex flex-col md:flex-row gap-4 items-end">
+                    <div class="w-full md:w-1/2">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">كود الطبيب (ID)</label>
+                        <input id="df_doctorId" type="text" placeholder="أدخل كود الطبيب" class="w-full border-2 border-gray-200 p-3 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">كلمة المرور</label>
+                        <input id="df_password" type="password" placeholder="أدخل أي كلمة مرور" class="w-full border-2 border-gray-200 p-3 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <button id="df_loadProfileBtn" class="w-full md:w-auto bg-indigo-600 text-white px-6 py-3 rounded-xl shadow hover:bg-indigo-700 transition-all font-bold h-[52px]">
+                        دخول
+                    </button>
+                </div>
+                
+                <div id="df_profileResult" class="hidden mt-6 animate-fadeIn">
+                    <div class="flex flex-col md:flex-row items-center justify-between mb-4 bg-indigo-50 p-4 rounded-xl gap-4">
+                        <div>
+                            <h3 id="df_doctorName" class="text-xl font-black text-indigo-900"></h3>
+                            <p id="df_doctorSpec" class="text-indigo-600 font-bold mt-1"></p>
+                        </div>
+                        <span class="bg-indigo-200 text-indigo-800 px-3 py-1 rounded-full text-sm font-bold whitespace-nowrap">طبيب مناوب الآن</span>
+                    </div>
+
+                    <h4 class="font-bold text-gray-700 mb-2">قائمة المرضى في القسم (المنتهية والجارية):</h4>
+                    <div class="overflow-x-auto">
+                        <table class="dashboard-table rounded-lg overflow-hidden">
+                            <thead class="bg-indigo-100">
+                                <tr>
+                                    <th>الرقم القومي (ID)</th>
+                                    <th>اسم المريض</th>
+                                    <th>الشكوى</th>
+                                    <th>حالة الملف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="df_casesTbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard" class="tab hidden animate-fadeIn">
+            <h2 class="text-2xl font-bold text-blue-700 mb-4">📊 لوحة التحكم والإحصائيات</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-blue-500 text-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="font-bold text-blue-100">إجمالي المرضى (اليوم)</h3>
+                    <p id="dash_total" class="text-4xl font-black mt-2">0</p>
+                </div>
+                <div class="bg-green-500 text-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="font-bold text-green-100">حالات تم علاجها</h3>
+                    <p id="dash_finished" class="text-4xl font-black mt-2">0</p>
+                </div>
+                <div class="bg-yellow-500 text-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="font-bold text-yellow-100">في الانتظار</h3>
+                    <p id="dash_waiting" class="text-4xl font-black mt-2">0</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">مخطط الحالات (توزيع الأقسام)</h3>
+                <canvas id="deptChart" height="100"></canvas>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyB5GOv2seWHetmQud1fsGgvuym-T2aTn8U",
+          authDomain: "health-gurad-pro.firebaseapp.com",
+          projectId: "health-gurad-pro",
+          storageBucket: "health-gurad-pro.appspot.com",
+          messagingSenderId: "805913878328",
+          appId: "1:805913878328:web:b0a2ecf82e6221e80f6bcd",
+          measurementId: "G-TH1J3X0VJE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // State
+        let deptChartInstance = null;
+        let currentPatientId = null;
+
+        // --- Data for Random Generation ---
+        const doctorNames = [
+            "د. أحمد محمود", "د. سارة العلي", "د. محمد إبراهيم", 
+            "د. ندى كمال", "د. عمر الشريف", "د. فاطمة حسن", 
+            "د. كريم عادل", "د. ياسمين سعيد", "د. خالد طارق"
+        ];
+        
+        // Must match the values in 'استقبال.html' select box
+        const specializations = [
+            { code: "Internal Medicine", label: "الباطنة" },
+            { code: "Surgery", label: "الجراحة" },
+            { code: "Obstetrics & Gynecology", label: "النساء والولادة" },
+            { code: "Pediatrics", label: "الأطفال" },
+            { code: "Emergency & Trauma", label: "الطوارئ والإسعاف" },
+            { code: "Radiology & Imaging", label: "الأشعة والتصوير" },
+            { code: "Laboratory", label: "المختبرات والتحاليل" },
+            { code: "ICU / Critical Care", label: "العناية المركزة" },
+            { code: "Anesthesia", label: "التخدير" },
+            { code: "Ophthalmology", label: "العيون" },
+            { code: "ENT", label: "الأنف والأذن والحنجرة" },
+            { code: "Dental", label: "الأسنان" }
+        ];
+
+        // UI Helpers
+        window.showTab = (tabId, btn) => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+
+            if(tabId === 'dashboard') loadDashboardStats();
+        };
+
+        function showMessage(text, type) {
+            const modal = document.getElementById('message-modal');
+            const icon = document.getElementById('message-icon');
+            const messageText = document.getElementById('message-text');
+            icon.textContent = type === 'success' ? '✅' : '❌';
+            messageText.textContent = text;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        async function callGeminiApi(prompt) {
+            const apiKey = "AIzaSyANDYsTsLJBhiFF5YqzolALTJ0SbMt8I30";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                return result?.candidates?.[0]?.content?.parts?.[0]?.text || "لا توجد إجابة";
+            } catch (error) {
+                console.error("API Error", error);
+                throw error;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Monitor Connection
+            const connectionStatus = document.getElementById('connection-status');
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500"></span> متصل (Firebase)`;
+                    connectionStatus.classList.replace('text-gray-500', 'text-green-600');
+                    connectionStatus.classList.replace('bg-gray-100', 'bg-green-50');
+                } else {
+                    signInAnonymously(auth).catch((error) => console.error("Auth Error", error));
+                }
+            });
+
+            // Handle Secret Button Click
+            document.getElementById('btn_show_secret_record').addEventListener('click', () => {
+                const otp = prompt("⚠️ تنبيه أمني\n\nيرجى إدخال رمز التحقق (OTP) للوصول للسجل الكامل:");
+                if (otp !== null && otp.trim() !== "") {
+                    // Any OTP is accepted for this demo
+                    document.getElementById('secret_fake_data').classList.remove('hidden');
+                    // Change button look
+                    const btn = document.getElementById('btn_show_secret_record');
+                    btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                    btn.classList.add('bg-gray-200', 'text-gray-500', 'cursor-default');
+                    btn.disabled = true;
+                    btn.innerHTML = '✅ تم فتح السجل الطبي';
+                }
+            });
+
+            // 1. Doctor Load Patient (Using National ID)
+            const dLoadBtn = document.getElementById('d_loadBtn');
+            if(dLoadBtn) {
+                dLoadBtn.addEventListener('click', async () => {
+                    const nid = document.getElementById('d_nid').value.trim();
+                    if(!nid) return showMessage("الرجاء إدخال الرقم القومي", "error");
+
+                    // Hide any previous secret sections
+                    document.getElementById('special_record_area').classList.add('hidden');
+                    document.getElementById('secret_fake_data').classList.add('hidden');
+                    
+                    // Reset secret button if it was used
+                    const secretBtn = document.getElementById('btn_show_secret_record');
+                    secretBtn.disabled = false;
+                    secretBtn.classList.remove('bg-gray-200', 'text-gray-500', 'cursor-default');
+                    secretBtn.classList.add('bg-red-600', 'text-white');
+                    secretBtn.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">📂</span>
+                            <div class="text-right">
+                                <div class="font-black text-lg">السجل الطبي الكامل للمريض</div>
+                                <div class="text-xs text-red-200">يحتاج تصريح أمني (OTP) للوصول</div>
+                            </div>
+                        </div>
+                        <span class="bg-white/20 px-3 py-1 rounded text-sm font-bold">محمي 🔒</span>`;
+
+
+                    // --- SPECIAL LOGIC FOR ID 12345 ---
+                    if (nid === "12345") {
+                        currentPatientId = "12345_DEMO";
+                        document.getElementById('d_result').classList.remove('hidden');
+
+                        // Show the Special Button
+                        document.getElementById('special_record_area').classList.remove('hidden');
+
+                        // Populate Standard Fields with Basic Info
+                        document.getElementById('d_name').innerText = "شريف محمود العطار"; // Same name as fake file
+                        document.getElementById('d_age').innerText = "45";
+                        document.getElementById('d_type').innerText = "باطنة عامة";
+                        document.getElementById('d_disease').innerText = "ألم في المعدة (للفحص العادي)";
+                        document.getElementById('d_oldmeds').innerText = "مسكنات عادية";
+                        document.getElementById('d_diag').value = "";
+                        document.getElementById('d_newmeds').value = "";
+
+                        // Enable buttons for demo
+                        document.getElementById('d_sendPatientBtn').disabled = false;
+                        document.getElementById('d_finishBtn').disabled = false;
+                        document.getElementById('d_finishBtn').innerHTML = '<span>✅ إغلاق الحالة (تم العلاج)</span>';
+                        document.getElementById('d_finishBtn').classList.remove('bg-gray-400', 'cursor-not-allowed');
+
+                        return; // Stop here, don't go to Firebase
+                    }
+                    // ----------------------------------
+
+                    try {
+                        const docRef = doc(db, 'patients', nid);
+                        const docSnap = await getDoc(docRef);
+
+                        if(docSnap.exists()) {
+                            const data = docSnap.data();
+                            currentPatientId = nid;
+                            
+                            document.getElementById('d_result').classList.remove('hidden');
+                            document.getElementById('d_name').innerText = data.name || '—';
+                            document.getElementById('d_age').innerText = data.age || '—';
+                            document.getElementById('d_type').innerText = data.type || 'عام';
+                            document.getElementById('d_disease').innerText = data.disease || 'لا يوجد';
+                            document.getElementById('d_oldmeds').innerText = data.oldmeds || 'لا يوجد';
+                            
+                            document.getElementById('d_diag').value = data.diag || '';
+                            document.getElementById('d_newmeds').value = data.newmeds || '';
+
+                            // Disable save/finish if already finished
+                            const isFinished = data.status === 'finished';
+                            document.getElementById('d_sendPatientBtn').disabled = isFinished;
+                            document.getElementById('d_finishBtn').disabled = isFinished;
+                            
+                            if(isFinished) {
+                                document.getElementById('d_finishBtn').innerHTML = '<span>🔒 الحالة مغلقة</span>';
+                                document.getElementById('d_finishBtn').classList.add('bg-gray-400', 'cursor-not-allowed');
+                            } else {
+                                document.getElementById('d_finishBtn').innerHTML = '<span>✅ إغلاق الحالة (تم العلاج)</span>';
+                                document.getElementById('d_finishBtn').classList.remove('bg-gray-400', 'cursor-not-allowed');
+                            }
+
+                        } else {
+                            showMessage("لم يتم العثور على مريض بهذا الرقم القومي.", "error");
+                            document.getElementById('d_result').classList.add('hidden');
+                        }
+                    } catch (error) {
+                        console.error("Error fetching patient:", error);
+                        showMessage("حدث خطأ في الاتصال.", "error");
+                    }
+                });
+            }
+
+            // 2. Save Patient Data
+            const dSendPatientBtn = document.getElementById('d_sendPatientBtn');
+            if(dSendPatientBtn) {
+                dSendPatientBtn.addEventListener('click', async function() {
+                    if(!currentPatientId) return;
+                    
+                    // Demo Simulation
+                    if(currentPatientId === "12345_DEMO") {
+                        showMessage("تم حفظ التشخيص (محاكاة) ✅", "success");
+                        return;
+                    }
+
+                    const diag = document.getElementById('d_diag').value;
+                    const newmeds = document.getElementById('d_newmeds').value;
+                    
+                    // Simple loading state
+                    const originalText = this.innerHTML;
+                    this.innerHTML = "جاري الحفظ...";
+                    this.disabled = true;
+
+                    try {
+                        await setDoc(doc(db, 'patients', currentPatientId), { 
+                            diag, 
+                            newmeds 
+                        }, { merge: true });
+                        showMessage("تم حفظ التشخيص وإرساله للمريض ✅", "success");
+                    } catch (error) {
+                        showMessage("فشل الحفظ.", "error");
+                    } finally {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                    }
+                });
+            }
+
+            // 3. AI Helper (Diagnosis)
+            document.getElementById('d_suggest_diag_btn').addEventListener('click', async function() {
+                const disease = document.getElementById('d_disease').innerText;
+                const oldmeds = document.getElementById('d_oldmeds').innerText;
+                const type = document.getElementById('d_type').innerText;
+                
+                const suggestionBox = document.getElementById('d_ai_suggestion');
+                const suggestionText = document.getElementById('d_ai_suggestion_text');
+                
+                suggestionBox.classList.remove('hidden');
+                suggestionText.innerText = "جاري التحليل...";
+
+                const prompt = `مريض في قسم ${type}. الشكوى: ${disease}. أدوية سابقة: ${oldmeds}. اقترح تشخيصاً مبدئياً مختصراً وخطوط علاج عريضة للطبيب.`;
+                const response = await callGeminiApi(prompt);
+                suggestionText.innerText = response;
+            });
+
+            // 4. Finish Case
+            document.getElementById('d_finishBtn').addEventListener('click', async function() {
+                if(!currentPatientId) return;
+                
+                if(confirm("هل أنت متأكد من إنهاء الحالة وإغلاق الملف؟")) {
+                    
+                    // Demo Simulation
+                    if(currentPatientId === "12345_DEMO") {
+                        showMessage("تم إغلاق الحالة بنجاح (محاكاة).", "success");
+                        this.disabled = true;
+                        this.classList.add('bg-gray-400');
+                        this.innerHTML = '<span>🔒 الحالة مغلقة</span>';
+                        return;
+                    }
+
+                    try {
+                        await setDoc(doc(db, 'patients', currentPatientId), { 
+                            status: 'finished',
+                            finished_at: new Date().toISOString()
+                        }, { merge: true });
+                        
+                        showMessage("تم إغلاق الحالة بنجاح.", "success");
+                        this.disabled = true;
+                        this.classList.add('bg-gray-400');
+                        this.innerHTML = '<span>🔒 الحالة مغلقة</span>';
+                    } catch(e) {
+                        showMessage("خطأ أثناء الإغلاق.", "error");
+                    }
+                }
+            });
+
+            // 5. Doctor Profile Logic (UPDATED)
+            document.getElementById('df_loadProfileBtn').addEventListener('click', async () => {
+                const docId = document.getElementById('df_doctorId').value;
+                const pass = document.getElementById('df_password').value;
+                
+                if(!docId) return showMessage("أدخل كود الطبيب", "error");
+
+                // Generate Random Doctor Identity
+                const randomDoctor = doctorNames[Math.floor(Math.random() * doctorNames.length)];
+                const randomSpec = specializations[Math.floor(Math.random() * specializations.length)];
+
+                // Show Doctor Info
+                document.getElementById('df_profileResult').classList.remove('hidden');
+                document.getElementById('df_doctorName').innerText = `${randomDoctor}`;
+                document.getElementById('df_doctorSpec').innerText = `التخصص: ${randomSpec.label} (${randomSpec.code})`;
+
+                // Fetch patients matching this random specialization
+                const tbody = document.getElementById('df_casesTbody');
+                tbody.innerHTML = '<tr><td colspan="4">جاري تحميل الحالات الخاصة بقسمك...</td></tr>';
+
+                // Query: Get patients where 'type' matches the random specialization
+                const q = query(collection(db, "patients"), where("type", "==", randomSpec.code));
+
+                // We use onSnapshot to keep it real-time
+                const unsubscribe = onSnapshot(q, (snapshot) => {
+                    tbody.innerHTML = '';
+                    if(snapshot.empty) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-gray-500 py-4">لا توجد حالات مسجلة في قسمك حالياً.</td></tr>';
+                        return;
+                    }
+                    
+                    snapshot.forEach(doc => {
+                        const p = doc.data();
+                        const isFinished = p.status === 'finished';
+                        const statusBadge = isFinished 
+                            ? `<span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-bold">مكتمل ✅</span>`
+                            : `<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-bold">قيد الانتظار ⏳</span>`;
+
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="font-mono text-sm font-bold text-gray-600">${p.national_id || p.room}</td>
+                                <td class="font-bold text-gray-800">${p.name}</td>
+                                <td class="text-sm text-gray-600 truncate max-w-[150px]">${p.disease || '---'}</td>
+                                <td>${statusBadge}</td>
+                            </tr>
+                        `;
+                    });
+                });
+            });
+        });
+
+        // Dashboard Stats Logic
+        function loadDashboardStats() {
+            onSnapshot(collection(db, "patients"), (snapshot) => {
+                let total = 0;
+                let finished = 0;
+                let waiting = 0;
+                const typeCounts = {};
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    total++;
+                    if(data.status === 'finished') finished++;
+                    else waiting++;
+
+                    const type = data.type || 'غير محدد';
+                    typeCounts[type] = (typeCounts[type] || 0) + 1;
+                });
+
+                document.getElementById('dash_total').innerText = total;
+                document.getElementById('dash_finished').innerText = finished;
+                document.getElementById('dash_waiting').innerText = waiting;
+
+                // Update Chart
+                const ctx = document.getElementById('deptChart');
+                if(ctx) {
+                    if(deptChartInstance) deptChartInstance.destroy();
+                    deptChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: Object.keys(typeCounts),
+                            datasets: [{
+                                label: 'عدد المرضى',
+                                data: Object.values(typeCounts),
+                                backgroundColor: '#3b82f6',
+                                borderRadius: 5
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
